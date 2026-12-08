@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Examenanto\Admin\Quiz;
 
+use Examenanto\Question\QuestionRepository;
 use Examenanto\Quiz\QuizRepository;
 
 if (!defined('ABSPATH')) {
@@ -13,6 +14,7 @@ if (!defined('ABSPATH')) {
 class QuizController
 {
     private QuizRepository $repository;
+    private QuestionRepository $questions;
 
     public function __construct()
     {
@@ -21,6 +23,7 @@ class QuizController
         add_action('admin_post_examenanto_duplicate_quiz', array($this, 'duplicate'));
 
         $this->repository = new QuizRepository();
+        $this->questions = new QuestionRepository();
 
         add_action(
             'admin_post_eas_save_quiz',
@@ -80,13 +83,13 @@ class QuizController
             }
 
             $questions =
-                $this->repository->all_by_quiz(
+                $this->questions->all_by_quiz(
                     $quiz_id
                 );
 
             foreach ($questions as &$question) {
                 $question['pages'] =
-                    $this->repository->pages_for_question(
+                    $this->questions->pages_for_question(
                         (int) $question['id']
                     );
             }
